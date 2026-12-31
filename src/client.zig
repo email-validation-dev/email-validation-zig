@@ -23,7 +23,7 @@ const Progress = transport_mod.Progress;
 const nowNs = transport_mod.nowNs;
 
 /// The SDK version, sent in the User-Agent.
-pub const sdk_version = "1.0.0";
+pub const sdk_version = "1.0.1";
 pub const user_agent = "email-validation-zig/" ++ sdk_version ++ " (zig " ++ builtin.zig_version_string ++ ")";
 
 /// Waits between attempts and polls. Tests inject one that records the waits instead of sleeping.
@@ -357,10 +357,11 @@ pub const Client = struct {
         return c.authorization.bytes()["Bearer ".len..];
     }
 
-    /// The `X-Request-Id` of an answer (a `*const Reply` or `*const Response`), or null when it quotes the key.
+    /// The `X-Request-Id` of an answer (a `*const Reply` or `*const Response`), or null when it quotes the key or an
+    /// address.
     pub fn requestId(c: *const Client, answer: anytype) ?[]const u8 {
         const id = answer.header("x-request-id") orelse return null;
-        return if (errors.quotesKey(id, c.apiKey())) null else id;
+        return if (errors.quotesRequest(id, c.apiKey())) null else id;
     }
 
     fn headersFor(c: *Client, call: Call, buf: *[6]Header) []const Header {

@@ -1,6 +1,6 @@
 .{
     .name = .email_validation,
-    .version = "1.0.0",
+    .version = "1.0.1",
     .fingerprint = 0xba1fa9b11940e6e9,
     .minimum_zig_version = "0.17.1",
     .dependencies = .{},

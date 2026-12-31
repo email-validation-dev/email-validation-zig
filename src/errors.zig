@@ -118,9 +118,10 @@ pub const msg_bad_job_id = "Not a bulk job id (expected job_ followed by 22 lett
 pub const msg_range_refused = "This download cannot be fetched in parts: use filter .all (or valid, invalid or unknown alone with escape_formulas false) and columns .original with a range.";
 pub const msg_partial_mismatch = "The partial download does not match the result file.";
 
-/// Whether `text` holds 12 characters of the key in a row, or a shorter key as a whole: a proxy in front of the API can
-/// repeat the request, and with it the key.
-pub fn quotesKey(text: []const u8, key: []const u8) bool {
+/// Whether `text` holds 12 characters of the key in a row, a shorter key as a whole, or an address (an @, or the %40 a
+/// URL has for it): a proxy in front of the API can repeat the request, and an error's text ends in logs.
+pub fn quotesRequest(text: []const u8, key: []const u8) bool {
+    if (std.mem.indexOfScalar(u8, text, '@') != null or std.mem.indexOf(u8, text, "%40") != null) return true;
     const run: usize = @min(key.len, 12);
     var i: usize = 0;
     while (i + run <= key.len) : (i += 1) {
@@ -129,7 +130,7 @@ pub fn quotesKey(text: []const u8, key: []const u8) bool {
     return false;
 }
 
-/// Builds the failure of a non-2xx answer. A message or request id that quotes the key is left out.
+/// Builds the failure of a non-2xx answer. A message or request id that quotes the key or an address is left out.
 pub fn fromResponse(
     gpa: std.mem.Allocator,
     status: u16,
@@ -150,14 +151,14 @@ pub fn fromResponse(
         const err_value = p.value.object.get("error") orelse break :envelope;
         if (err_value != .object) break :envelope;
         if (err_value.object.get("request_id")) |rid| {
-            if (rid == .string and !quotesKey(rid.string, key)) envelope_request_id = rid.string;
+            if (rid == .string and !quotesRequest(rid.string, key)) envelope_request_id = rid.string;
         }
         const code_value = err_value.object.get("code") orelse break :envelope;
         if (code_value != .string) break :envelope;
         const entry = vocabulary.errorCode(code_value.string) orelse break :envelope;
         d.code = entry.code;
         if (err_value.object.get("message")) |m| {
-            if (m == .string and !quotesKey(m.string, key)) {
+            if (m == .string and !quotesRequest(m.string, key)) {
                 d.setMessage(m.string);
                 have_message = true;
             }

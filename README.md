@@ -12,7 +12,7 @@ Documentation: https://email-validation.org/docs/
 Add it to your `build.zig.zon`:
 
 ```sh
-zig fetch --save git+https://github.com/email-validation-dev/email-validation-zig#v1.0.0
+zig fetch --save git+https://github.com/email-validation-dev/email-validation-zig#v1.0.1
 ```
 
 Then import the module in `build.zig`:
